@@ -6,7 +6,7 @@ Base address is whatever Vivado assigns your IP in the address editor
 | Offset | Name       | Width | Direction | Description                                   |
 |--------|------------|-------|-----------|------------------------------------------------|
 | 0x00   | slv_reg0   | 32b   | PS → PL (write) | bits [15:0] = input data (Q4.12). Write bit [16] as `1` to issue one `start` command; hardware converts it to a one-clock pulse. |
-| 0x04   | slv_reg1   | 32b   | PL → PS (read)  | bits [15:0] = output data (Qm.n fixed point) |
+| 0x04   | slv_reg1   | 32b   | PL → PS (read)  | bits [15:0] = output data (Q4.12 fixed point) |
 | 0x08   | slv_reg2   | 32b   | PL → PS (read)  | bit [0] = `valid` (result ready). bit [1] = `busy` |
 
 ## Handshake protocol
