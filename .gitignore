@@ -1,0 +1,64 @@
+# Python bytecode, test caches, and local environments
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Jupyter and editor-local state
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Icarus Verilog / waveform simulation outputs
+build_tb
+sim.out
+*.vvp
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.wlf
+
+# Vivado generated project/build outputs (keep RTL, XDC, and exported BD Tcl)
+.Xil/
+hardware/vivado_project/.Xil/
+hardware/vivado_project/.cache/
+hardware/vivado_project/.gen/
+hardware/vivado_project/.hw/
+hardware/vivado_project/.ip_user_files/
+hardware/vivado_project/.runs/
+hardware/vivado_project/.sim/
+hardware/vivado_project/*.jou
+hardware/vivado_project/*.log
+hardware/vivado_project/*.str
+hardware/vivado_project/*.dcp
+hardware/vivado_project/*.webtalk
+hardware/vivado_project/*.xml
+hardware/ip_repo/
+
+# Generated PYNQ/Vivado deliverables; publish them as release assets instead
+overlay/*.bit
+overlay/*.hwh
+overlay/*.ltx
+*.dcp
+*.jou
+*.log
+*.str
+*.webtalk
+
+# Locally collected measurements and demo output
+data/results/*
+model/plots/*
+ui/assets/generated/
