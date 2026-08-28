@@ -4,7 +4,7 @@ Reference design pattern: **Sigmoid PWL accelerator** (Q4.12 fixed point,
 2-stage pipeline, AXI4-Lite, PYNQ Python driver). Swap the math/RTL for
 whatever function your hackathon idea needs — the pipeline stays the same.
 
-## Build order (do NOT skip steps or jump to Vivado first)
+## Build order 
 
 | # | Stage | Folder | Tool | Goal |
 |---|-------|--------|------|------|
