@@ -1,23 +1,21 @@
 `timescale 1ns / 1ps
-//
-// STEP 5 — Testbench. Reads data/test_vectors/vectors.csv (din_hex,dout_hex)
-// and checks the RTL core matches the Python fixed-point model bit-exactly.
-//
-// Run with: iverilog -o sim.out tb_sigmoid_pwl.v ../src/core/sigmoid_pwl.v \
-//           && vvp sim.out
-// (or add both files to a Vivado simulation source set and run behavioral sim)
-//
+// Bit-exact RTL verification against data/test_vectors/vectors.csv.
+// Run from the repository root:
+//   iverilog -g2012 -o build_tb hardware/sim/tb_sigmoid_pwl.v hardware/src/core/sigmoid_pwl.v
+//   vvp build_tb
 module tb_sigmoid_pwl;
-
-    reg         clk = 0;
-    reg         rst_n = 0;
-    reg  signed [15:0] din_q4_12 = 0;
-    reg         valid_in = 0;
+    localparam integer MAX_VECTORS = 256;
+    reg clk;
+    reg rst_n;
+    reg signed [15:0] din_q4_12;
+    reg valid_in;
     wire signed [15:0] dout_q4_12;
-    wire        valid_out;
-
-    integer errors = 0;
-    integer checked = 0;
+    wire valid_out;
+    reg [15:0] din_arr [0:MAX_VECTORS-1];
+    reg [15:0] dout_arr [0:MAX_VECTORS-1];
+    integer n_vectors, sent, received, errors, fd, scan_status;
+    reg [8*64-1:0] header_line;
+    real ignored_x_float;
 
     sigmoid_pwl dut (
         .clk(clk), .rst_n(rst_n),
@@ -27,52 +25,59 @@ module tb_sigmoid_pwl;
 
     always #5 clk = ~clk; // 100 MHz
 
-    // --- Load vectors from CSV (skip header row) ---
-    integer fd, r;
-    reg [8*32-1:0] line;
-    reg [15:0] din_arr  [0:255];
-    reg [15:0] dout_arr [0:255];
-    integer n_vectors = 0;
+    // Check independently of input driving to validate pipeline alignment.
+    always @(posedge clk) begin
+        #1;
+        if (rst_n && valid_out) begin
+            if (received >= n_vectors) begin
+                errors = errors + 1;
+                $display("ERROR: unexpected output %h", dout_q4_12);
+            end else if (dout_q4_12 !== dout_arr[received]) begin
+                errors = errors + 1;
+                $display("MISMATCH #%0d: expected=%h got=%h", received,
+                         dout_arr[received], dout_q4_12);
+            end
+            received = received + 1;
+        end
+    end
 
     initial begin
-        fd = $fopen("../../data/test_vectors/vectors.csv", "r");
+        clk = 1'b0; rst_n = 1'b0; din_q4_12 = 16'd0; valid_in = 1'b0;
+        sent = 0; received = 0; errors = 0; n_vectors = 0;
+        fd = $fopen("data/test_vectors/vectors.csv", "r");
         if (fd == 0) begin
-            $display("ERROR: run model/generate_coeffs.py first to create vectors.csv");
+            $display("ERROR: vectors.csv not found; run python model/generate_coeffs.py first.");
             $finish;
         end
-        r = $fgets(line, fd); // skip header
-        while (!$feof(fd)) begin
-            r = $fscanf(fd, "%*f,%h,%h\n", din_arr[n_vectors], dout_arr[n_vectors]);
-            if (r == 2) n_vectors = n_vectors + 1;
+        scan_status = $fgets(header_line, fd); // Skip CSV header.
+        while (!$feof(fd) && n_vectors < MAX_VECTORS) begin
+            scan_status = $fscanf(fd, "%f,%h,%h\n", ignored_x_float,
+                                  din_arr[n_vectors], dout_arr[n_vectors]);
+            if (scan_status == 3) n_vectors = n_vectors + 1;
         end
         $fclose(fd);
-        $display("Loaded %0d test vectors", n_vectors);
-    end
-
-    integer i;
-    initial begin
-        rst_n = 0; valid_in = 0;
-        #20 rst_n = 1;
-        #10;
-        for (i = 0; i < n_vectors; i = i + 1) begin
-            @(posedge clk);
-            din_q4_12 = din_arr[i];
-            valid_in  = 1;
-            @(posedge clk);
-            valid_in  = 0;
-            // 3-stage pipeline latency
-            repeat (3) @(posedge clk);
-            checked = checked + 1;
-            if (dout_q4_12 !== dout_arr[i]) begin
-                errors = errors + 1;
-                $display("MISMATCH #%0d: din=%h expected=%h got=%h",
-                          i, din_arr[i], dout_arr[i], dout_q4_12);
-            end
+        if (n_vectors == 0) begin
+            $display("ERROR: no vectors were loaded.");
+            $finish;
         end
-        $display("Checked %0d vectors, %0d mismatches", checked, errors);
-        if (errors == 0) $display("PASS");
-        else $display("FAIL");
+        $display("Loaded %0d test vectors", n_vectors);
+
+        repeat (3) @(negedge clk);
+        rst_n = 1'b1;
+        // One vector every cycle also tests the pipeline's throughput.
+        for (sent = 0; sent < n_vectors; sent = sent + 1) begin
+            @(negedge clk);
+            din_q4_12 = din_arr[sent];
+            valid_in = 1'b1;
+        end
+        @(negedge clk);
+        valid_in = 1'b0;
+        din_q4_12 = 16'd0;
+
+        wait (received == n_vectors);
+        #2;
+        $display("Checked %0d vectors, %0d mismatches", received, errors);
+        if (errors == 0) $display("PASS"); else $display("FAIL");
         $finish;
     end
-
 endmodule
