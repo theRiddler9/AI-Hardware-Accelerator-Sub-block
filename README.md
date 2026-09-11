@@ -1,8 +1,7 @@
-# PYNQ-Z2 Hardware Accelerator — Hackathon Starter Kit
+# PYNQ-Z2 Hardware Accelerator — Piecewise-Linear Sigmoid
 
-Reference design pattern: **Sigmoid PWL accelerator** (Q4.12 fixed point,
-2-stage pipeline, AXI4-Lite, PYNQ Python driver). Swap the math/RTL for
-whatever function your hackathon idea needs — the pipeline stays the same.
+**Description:** PYNQ-Z2 FPGA hardware accelerator for a piecewise-linear sigmoid function, featuring Q4.12 fixed-point modeling, pipelined Verilog RTL, AXI4-Lite control, simulation vectors, and a Python/Jupyter driver stack.
+
 
 ## Build order 
 
