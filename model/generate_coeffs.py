@@ -16,12 +16,9 @@ OUT_PATH = PROJECT_ROOT / "data" / "test_vectors" / "vectors.txt"
 
 
 def main():
-    # 0.25 increments exercise all PWL segments; explicit thresholds lock
-    # boundary behavior down for bit-exact RTL verification.
-    x_vals = np.unique(np.concatenate((
-        np.linspace(-6.0, 6.0, 49),
-        np.array([-5.0, -2.375, -1.0, 0.0, 1.0, 2.375, 5.0]),
-    )))
+    # Generate exactly 256 vectors to completely fill the Verilog testbench arrays
+    # (which are dimensioned to 256) and avoid any uninitialized 'X' (red) signals.
+    x_vals = np.linspace(-8.0, 7.999, 256)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with OUT_PATH.open("w", newline="") as f:
         writer = csv.writer(f)
