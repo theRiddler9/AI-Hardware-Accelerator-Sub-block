@@ -12,7 +12,7 @@ import numpy as np
 from fixed_point_model import float_to_fixed, plan_pwl_fixed
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-OUT_PATH = PROJECT_ROOT / "data" / "test_vectors" / "vectors.csv"
+OUT_PATH = PROJECT_ROOT / "data" / "test_vectors" / "vectors.txt"
 
 
 def main():

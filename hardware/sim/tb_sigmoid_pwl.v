@@ -44,9 +44,9 @@ module tb_sigmoid_pwl;
     initial begin
         clk = 1'b0; rst_n = 1'b0; din_q4_12 = 16'd0; valid_in = 1'b0;
         sent = 0; received = 0; errors = 0; n_vectors = 0;
-        fd = $fopen("data/test_vectors/vectors.csv", "r");
+        fd = $fopen("data/test_vectors/vectors.txt", "r");
         if (fd == 0) begin
-            $display("ERROR: vectors.csv not found; run python model/generate_coeffs.py first.");
+            $display("ERROR: vectors.txt not found; run python model/generate_coeffs.py first.");
             $finish;
         end
         scan_status = $fgets(header_line, fd); // Skip CSV header.
